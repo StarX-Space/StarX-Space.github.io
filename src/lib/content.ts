@@ -7,11 +7,6 @@ export const locales = {
     headline: ["Open source for","satellite missions"], explore: "Explore software",
     pause: "Pause animation", resume: "Resume animation",
     products: "Mission software", status: "In design",
-    tools: [
-      "Review spacecraft telemetry, orbital views and ground events on one timeline. Take a recorded pass offline for the next shift.",
-      "Query measurements and subscribe to events from your own console or Python notebook through a common interface.",
-      "Decode telemetry locally and compare values, units and quality flags with your existing system, packet by packet.",
-    ],
     community: "Build with us",
     invite: "What makes a satellite pass hard to review? Share a question or a small synthetic example to help shape the tools.",
     contribute: "Share a use case", source: "View on GitHub", caution: "GitHub issues are public. Keep mission data and credentials private.",
@@ -28,11 +23,6 @@ export const locales = {
     headline: ["为卫星任务打造的","开源测控软件"], explore: "探索产品",
     pause: "暂停动画", resume: "继续动画",
     products: "任务软件", status: "设计阶段",
-    tools: [
-      "在同一条时间轴上查看星上遥测、轨道和地面事件，交接班时也能离线复盘一次过境。",
-      "通过统一接口查询遥测、订阅任务事件。团队可以继续使用现有测控台或 Python 笔记本。",
-      "在本地解码遥测，逐包比对现有系统的读数、单位和质量标记。",
-    ],
     community: "参与开源社区",
     invite: "复盘一次过境时，最难查清的是哪个问题？欢迎分享你的疑问或一小段模拟数据，帮助我们确定工具该怎么做。",
     contribute: "分享使用场景", source: "访问 GitHub", caution: "GitHub 讨论公开可见，请勿上传真实任务数据或凭据。",
@@ -43,3 +33,32 @@ export const locales = {
   },
 } as const
 export type Locale = keyof typeof locales
+
+type Product = {
+  name: string
+  description: Record<Locale, string>
+}
+
+export const products = {
+  console: {
+    name: "StarX Console",
+    description: {
+      en: "Review spacecraft telemetry, orbital views and ground events on one timeline. Take a recorded pass offline for the next shift.",
+      zh: "在同一条时间轴上查看星上遥测、轨道和地面事件，交接班时也能离线复盘一次过境。",
+    },
+  },
+  "mission-api": {
+    name: "StarX Mission API",
+    description: {
+      en: "Query measurements and subscribe to events from your own console or Python notebook through a common interface.",
+      zh: "通过统一接口查询遥测、订阅任务事件。团队可以继续使用现有测控台或 Python 笔记本。",
+    },
+  },
+  core: {
+    name: "StarX Core",
+    description: {
+      en: "Decode telemetry locally and compare values, units and quality flags with your existing system, packet by packet.",
+      zh: "在本地解码遥测，逐包比对现有系统的读数、单位和质量标记。",
+    },
+  },
+} as const satisfies Record<string, Product>

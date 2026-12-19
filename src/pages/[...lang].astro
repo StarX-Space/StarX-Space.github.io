@@ -42,6 +42,11 @@ const page = locales[locale]
       motion.onchange = () => pause(motion.matches)
       document.querySelectorAll('[data-language]').forEach(link => {
         link.onclick = () => {
+          const product = document.querySelector('.product article:target')
+          if (product) {
+            link.hash = product.id
+            return
+          }
           const here = Array.from(document.querySelectorAll('main section')).reverse()
             .find(el => el.getBoundingClientRect().top < window.innerHeight * .5)
           link.hash = link.closest('footer') ? 'company' : (here?.id || 'top')
