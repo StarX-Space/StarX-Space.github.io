@@ -1,13 +1,12 @@
-import { ArrowDown, ArrowUp, ArrowUpRight, Globe2, Pause, Play } from "lucide-react"
+import { ArrowDown, ArrowUp, ArrowUpRight, Globe2, Link2, Pause, Play } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Horizon, Spacecraft, Threads } from "./Artwork"
-import { locales, type Locale } from "@/lib/content"
+import { locales, products, type Locale } from "@/lib/content"
 
 const github = "https://github.com/StarX-Space"
 const discuss = github + "/.github/issues/new"
-const products = ["StarX Console", "StarX Mission API", "StarX Core"]
 const sections = ["software", "open-source", "company"]
 
 function External({ href, text, primary=false }: {href:string; text:string; primary?:boolean}) {
@@ -44,9 +43,18 @@ export function Home({ locale }: {locale:Locale}) {
         <div className="wrap split">
           <div>
             <div className="section-title"><h2>{t.products}</h2><Badge variant="secondary">{t.status}</Badge></div>
-            {products.map((name,i)=><article key={name}>
-              <Separator/><h3>{name}</h3><p>{t.tools[i]}</p>
-            </article>)}
+            {Object.entries(products).map(([slug, product]) => (
+              <article key={slug} id={slug}>
+                <Separator/>
+                <div className="product-title">
+                  <h3>
+                    <a href={'#' + slug}>{product.name}<Link2 size={16} aria-hidden="true"/></a>
+                  </h3>
+                  <Badge variant="secondary">{t.status}</Badge>
+                </div>
+                <p>{product.description[locale]}</p>
+              </article>
+            ))}
           </div>
           <Spacecraft/>
         </div>

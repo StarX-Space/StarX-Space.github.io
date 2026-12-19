@@ -32,7 +32,7 @@ for (const width of [320,390,768,1024,1440]) {
       await page.evaluate(() => document.fonts.ready)
       await expect(page.locator("h1")).toContainText(english?"satellite missions":"开源测控软件")
       await expect(page.locator('article h3')).toHaveText(['StarX Console','StarX Mission API','StarX Core'])
-      await expect(page.getByText(english?"In design":"设计阶段")).toBeVisible()
+      await expect(page.getByText(english?"In design":"设计阶段").filter({ visible: true })).toBeVisible()
       await expect(page.locator('main')).not.toContainText(/NOAA|Beijing|北京|仰角|UTC/i)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
       expect(await page.evaluate(() => Array.from(document.images).every(img => img.naturalWidth>0))).toBe(true)
@@ -67,17 +67,53 @@ test("Motion is optional and can be paused from the keyboard", async ({page}) =>
   await expect(page.getByRole('button',{name:'Resume animation'})).toBeVisible()
 })
 
-test("Static navigation and translations survive disabled scripts",async({browser,baseURL})=>{
-  const ctx = await browser.newContext({javaScriptEnabled:false, baseURL})
-  const page = await ctx.newPage()
-  if(!process.env.SITE_URL) await page.route('**/*',route=>{
-    const path=new URL(route.request().url()).pathname
-    return route.fulfill({path:resolve('dist','.'+path+(path.endsWith('/')?'index.html':''))})
+const productLinks = [
+  { name: "StarX Console", hash: "#console", en: "one timeline", zh: "同一条时间轴" },
+  { name: "StarX Mission API", hash: "#mission-api", en: "Python notebook", zh: "Python 笔记本" },
+  { name: "StarX Core", hash: "#core", en: "Decode telemetry locally", zh: "在本地解码遥测" },
+]
+
+test("Product links keep the same description and design status across languages", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 720 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  for (const { name, hash, en, zh } of productLinks) {
+    await page.goto("/" + hash)
+    const heading = page.getByRole("heading", { name, exact: true })
+    const row = page.getByRole("article").filter({ has: heading })
+    await expect(heading).toBeInViewport()
+    await expect(row).toContainText(en)
+    await expect(row.getByText("In design")).toBeInViewport()
+    await expect(heading.getByRole("link")).toHaveAttribute("href", hash)
+    await page.locator("header").getByRole("link", { name: "中文" }).click()
+    await expect(page).toHaveURL("/zh/" + hash)
+    await expect(heading).toBeInViewport()
+    await expect(row).toContainText(zh)
+    await expect(row.getByText("设计阶段")).toBeInViewport()
+    await page.reload()
+    await expect(heading).toBeInViewport()
+    await page.locator("footer").getByRole("link", { name: "English" }).click()
+    await expect(page).toHaveURL("/" + hash)
+    await expect(heading).toBeInViewport()
+  }
+})
+
+test.describe("Static navigation", () => {
+  test.use({ javaScriptEnabled: false })
+
+  test("Translations survive disabled scripts", async ({ page }) => {
+    await page.goto("/zh/")
+    await expect(page.getByRole("heading", { name: "关于 StarX" })).toBeVisible()
+    await page.locator("header").getByRole("link", { name: "English" }).click()
+    await expect(page.getByRole("heading", { name: "About StarX" })).toBeVisible()
+    await expect(page.getByRole("button", { name: "Pause animation" })).toBeHidden()
   })
-  await page.goto('/zh/')
-  await expect(page.getByRole("heading",{name:"关于 StarX"})).toBeVisible()
-  await page.locator("header [data-language]").click()
-  await expect(page.getByText("About StarX")).toBeVisible()
-  await expect(page.locator("#animate")).toBeHidden()
-  await ctx.close()
+
+  test("A keyboard user can open a product link without scripts", async ({ page }) => {
+    await page.goto("/zh/")
+    const link = page.getByRole("link", { name: "StarX Mission API", exact: true })
+    await expect(link).toHaveAttribute("href", "#mission-api")
+    await link.press("Enter")
+    await expect(page).toHaveURL("/zh/#mission-api")
+    await expect(link).toBeInViewport()
+  })
 })
