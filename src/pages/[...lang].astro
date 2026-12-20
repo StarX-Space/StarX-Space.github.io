@@ -44,7 +44,7 @@ const page = locales[locale]
             link.hash = product.id
             return
           }
-          const here = Array.from(document.querySelectorAll('main section')).reverse()
+          const here = Array.from(document.querySelectorAll('section[id]')).reverse()
             .find(el => el.getBoundingClientRect().top < window.innerHeight * .5)
           link.hash = link.closest('footer') ? 'company' : (here?.id || 'top')
         }

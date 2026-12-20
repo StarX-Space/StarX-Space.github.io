@@ -153,6 +153,17 @@ footer { color:var(--muted-foreground); padding-bottom:26px; font-size:14px }
   .sitemap { gap:10px }
   .sitemap nav { gap:14px }
 }
+@media(min-width:701px) and (hover:hover) and (pointer:fine) {
+  .hero { height:max(480px,100svh) }
+  header.wrap { padding-block:min(2vw,3svh) }
+  h1 { font-size:clamp(27px,min(4.65vw,10svh),100px) }
+  .scene { width:max(100%,145svh); left:min(0px,50% - 72.5svh) }
+  .split,.closing { min-height:100svh }
+  .split,.community .split { padding-block:clamp(32px,7svh,90px) }
+  .craft { max-height:max(360px,82svh) }
+  .closing { display:flex; flex-direction:column }
+  .company { flex:1 }
+}
 @media(max-width:700px) {
   .hero { height:clamp(540px,88svh,740px) }
   .scene { width:200%; left:-50% }
