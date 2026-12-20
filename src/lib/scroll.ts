@@ -1,32 +1,61 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
 
 gsap.registerPlugin(ScrollTrigger)
 
-function smoothWheel() {
-  const lenis = new Lenis({ lerp: 0.13, syncTouch: false })
-  const tick = (seconds: number) => lenis.raf(seconds * 1000)
-  gsap.ticker.add(tick)
-  lenis.on('scroll', ScrollTrigger.update)
-  lenis.on('virtual-scroll', ({ event, deltaY }) => {
-    if (event.type !== 'wheel' || event.ctrlKey || !deltaY) return
-    if ((lenis.targetScroll - lenis.animatedScroll) * deltaY < 0) lenis.reset()
-    // Ease isolated wheel ticks. A continuous gesture must not restart its ramp every frame.
-    const continuing = lenis.isScrolling === 'smooth'
-    lenis.options.duration = continuing ? undefined : 0.36
-    lenis.options.easing = continuing ? undefined : gsap.parseEase('sine.inOut')
-  })
+function wheelTarget(direction: 1 | -1) {
+  if (!innerHeight) return scrollY
+  const limit = document.documentElement.scrollHeight - innerHeight
+  const tops = Array.from(document.querySelectorAll('section[id]'), section =>
+    Math.min(limit, Math.round(section.getBoundingClientRect().top + scrollY))
+  )
+  const stops = [0]
+  for (const top of [...tops, limit]) {
+    const previous = stops[stops.length - 1]
+    for (let y = top - innerHeight; y > previous + 1; y -= innerHeight) stops.push(y)
+    stops.push(top)
+  }
+  return ScrollTrigger.snapDirectional(stops)(scrollY + direction * 2, direction)
+}
 
-  const interrupt = () => lenis.reset()
+type Gesture = { direction: 1 | -1, time: number, tween: gsap.core.Tween }
+
+function snapWheel() {
+  let gesture: Gesture | undefined
+  const interrupt = () => {
+    gesture?.tween.kill()
+    gesture = undefined
+  }
   const listeners = new AbortController()
-  for (const event of ['click', 'keydown', 'touchstart', 'popstate']) {
-    window.addEventListener(event, interrupt, { signal: listeners.signal, passive: true })
+  const { signal } = listeners
+  window.addEventListener('wheel', event => {
+    if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey ||
+        event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+    event.preventDefault()
+    const direction = event.deltaY > 0 ? 1 : -1
+    if (gesture?.direction === direction && (gesture.tween.isActive() || event.timeStamp - gesture.time < 160)) {
+      gesture.time = event.timeStamp
+      return
+    }
+
+    interrupt()
+    const y = wheelTarget(direction)
+    if (Math.abs(y - scrollY) < 1) return
+    const position = { y: scrollY }
+    const duration = gsap.utils.clamp(0.2, 0.65, 0.65 * Math.abs(y - scrollY) / innerHeight)
+    const tween = gsap.to(position, {
+      y, duration, ease: 'sine.inOut',
+      onUpdate: () => window.scrollTo({ top: position.y, behavior: 'instant' })
+    })
+    gesture = { direction, time: event.timeStamp, tween }
+  }, { signal, passive: false })
+
+  for (const event of ['pointerdown', 'click', 'keydown', 'touchstart', 'popstate', 'hashchange', 'resize']) {
+    window.addEventListener(event, interrupt, { signal, passive: true })
   }
   return () => {
+    interrupt()
     listeners.abort()
-    gsap.ticker.remove(tick)
-    lenis.destroy()
   }
 }
 
@@ -53,7 +82,7 @@ export function startScroll(mode: 'native' | 'smooth') {
       })
     }
   })
-  const stopWheel = desktop ? smoothWheel() : undefined
+  const stopWheel = desktop ? snapWheel() : undefined
   return () => {
     stopWheel?.()
     effects.revert()

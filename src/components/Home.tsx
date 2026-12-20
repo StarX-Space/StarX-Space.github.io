@@ -73,21 +73,23 @@ export function Home({ locale }: {locale:Locale}) {
           </div>
         </div>
       </section>
+    </main>
+    <div className="closing">
       <section className="wrap company" id="company">
         <div><h2>{t.about}</h2><p>{t.mission}</p></div>
         <div><External text={t.contact} href={discuss}/><small>{t.public}</small></div>
       </section>
-    </main>
-    <footer className="wrap">
-      <Separator/>
-      <div className="sitemap">{brand}<nav>{links}<a href={github}>GitHub ↗</a></nav>{switcher}</div>
-      <div className="fine">
-        <span>© {new Date().getUTCFullYear()} StarX</span>
-        <details><summary>{t.credits}</summary>
-          <p>{t.graphic} {t.attribution} <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). {t.modifications}</p>
-        </details>
-        <a href="#top">{t.back} <ArrowUp size={14}/></a>
-      </div>
-    </footer>
+      <footer className="wrap">
+        <Separator/>
+        <div className="sitemap">{brand}<nav>{links}<a href={github}>GitHub ↗</a></nav>{switcher}</div>
+        <div className="fine">
+          <span>© {new Date().getUTCFullYear()} StarX</span>
+          <details><summary>{t.credits}</summary>
+            <p>{t.graphic} {t.attribution} <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). {t.modifications}</p>
+          </details>
+          <a href="#top">{t.back} <ArrowUp size={14}/></a>
+        </div>
+      </footer>
+    </div>
   </>
 }
