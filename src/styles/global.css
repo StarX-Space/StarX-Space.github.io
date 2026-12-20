@@ -71,7 +71,7 @@
   --title: Michroma, 'Geist Variable', sans-serif;
 }
 @layer base {
-  html { scroll-behavior:smooth; }
+  html.smooth-anchors { scroll-behavior:smooth }
   body { background:var(--background); color:var(--foreground); font:400 16px/1.55 'Geist Variable',sans-serif; margin:0 }
   :is(a,summary,button) { cursor:pointer }
   :is(a,summary,button):focus-visible { outline:2px solid var(--ring); outline-offset:4px }
@@ -90,6 +90,7 @@
 .ready .signal { animation-name:transmit; animation-timing-function:linear; animation-iteration-count:infinite; opacity:1 }
 @keyframes transmit { from{stroke-dashoffset:100} to{stroke-dashoffset:0} }
 .paused .signal { animation-play-state:paused }
+html.lenis-smooth,html:has(.hero.paused) { scroll-behavior:auto!important }
 header.wrap,.sitemap,.fine,nav,.actions,[data-language],.fine a,.section-title { display:flex; align-items:center; gap:clamp(14px,2.6vw,56px) }
 header.wrap,.sitemap,.fine { justify-content:space-between }
 header.wrap { width:min(90%,1600px); padding-block:clamp(20px,2vw,36px) }
@@ -116,6 +117,7 @@ article { scroll-margin-block-start:1rem }
 .product-title h3 { font-size:clamp(17px,1.5vw,25px); font-weight:550 }
 .product-title a { display:inline-flex; align-items:center; gap:8px; min-height:44px }
 .product-title svg { opacity:.65 }
+.product article:is(:target,:focus-within) { opacity:1!important; transform:none!important }
 article:target .product-title a { color:var(--primary) }
 article:not(:target) .product-title [data-slot="badge"] { display:none }
 .product:has(article:target) .section-title [data-slot="badge"] { visibility:hidden }
@@ -178,6 +180,6 @@ footer { color:var(--muted-foreground); padding-bottom:26px; font-size:14px }
   .fine details { order:3; flex-basis:100% }
 }
 @media(prefers-reduced-motion:reduce) {
-  html { scroll-behavior:auto }
+  html { scroll-behavior:auto!important }
   * { transition:none!important }
 }
