@@ -90,7 +90,7 @@
 .ready .signal { animation-name:transmit; animation-timing-function:linear; animation-iteration-count:infinite; opacity:1 }
 @keyframes transmit { from{stroke-dashoffset:100} to{stroke-dashoffset:0} }
 .paused .signal { animation-play-state:paused }
-html.lenis-smooth,html:has(.hero.paused) { scroll-behavior:auto!important }
+html:has(.hero.paused) { scroll-behavior:auto!important }
 header.wrap,.sitemap,.fine,nav,.actions,[data-language],.fine a,.section-title { display:flex; align-items:center; gap:clamp(14px,2.6vw,56px) }
 header.wrap,.sitemap,.fine { justify-content:space-between }
 header.wrap { width:min(90%,1600px); padding-block:clamp(20px,2vw,36px) }

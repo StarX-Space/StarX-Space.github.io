@@ -10,7 +10,9 @@ Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. Put translations in the 
 
 ## Scroll effects
 
-Lenis smooths desktop wheel input. Touch gestures and keyboard navigation stay native. GSAP ScrollTrigger ties the horizon, heading, satellite and product descriptions to the scroll position. The animation button pauses both the signals and the scroll effects.
+On desktop, one vertical wheel gesture moves to the next or previous section. The company section shares the last screen with the footer. If content exceeds the viewport, the page stops at the end of that content before it advances. Touch gestures, keyboard navigation and direct links stay native.
+
+GSAP ScrollTrigger selects the destination from the current section positions. It also ties the horizon, heading, satellite and product descriptions to the scroll position. The animation button pauses the signals, scroll effects and wheel snapping.
 
 The site starts with static artwork when visitors request reduced motion. They can still play the signal animation. Product links work without JavaScript.
 
@@ -24,4 +26,4 @@ Pushes to main trigger GitHub Actions. Pages receives the static artifact only a
 
 - Earth texture by [Solar System Scope](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). StarX adapted the projection, lighting, clouds and colors.
 - [StarX identity](https://github.com/StarX-Space/.github/tree/main/brand), [shadcn/ui](https://github.com/shadcn-ui/ui), [Lucide](https://lucide.dev/), Michroma and Geist. Font licenses are distributed with the site.
-- [Lenis](https://github.com/darkroomengineering/lenis) and [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) drive scroll effects.
+- [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) drives scroll effects.
