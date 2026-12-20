@@ -8,6 +8,12 @@ The website introduces StarX software for satellite operations. Astro renders th
 
 Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. Put translations in the shared locale dictionary and keep the two editions in sync. Button, Badge and Separator come from shadcn/ui with Base UI. The artwork, typography and color tokens are specific to StarX.
 
+## Scroll effects
+
+Lenis smooths desktop wheel input. Touch gestures and keyboard navigation stay native. GSAP ScrollTrigger ties the horizon, heading, satellite and product descriptions to the scroll position. The animation button pauses both the signals and the scroll effects.
+
+The site starts with static artwork when visitors request reduced motion. They can still play the signal animation. Product links work without JavaScript.
+
 ## Verify and publish
 
 Run `npx astro check`, `npm run build`, `npx playwright install chromium` and `npm test`. Set `CHROMIUM_PATH` to use a local Chromium binary. Tests serve the static build directly to the browser through intercepted requests. To check a deployed build, set `SITE_URL` to its origin.
@@ -18,3 +24,4 @@ Pushes to main trigger GitHub Actions. Pages receives the static artifact only a
 
 - Earth texture by [Solar System Scope](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). StarX adapted the projection, lighting, clouds and colors.
 - [StarX identity](https://github.com/StarX-Space/.github/tree/main/brand), [shadcn/ui](https://github.com/shadcn-ui/ui), [Lucide](https://lucide.dev/), Michroma and Geist. Font licenses are distributed with the site.
+- [Lenis](https://github.com/darkroomengineering/lenis) and [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) drive scroll effects.

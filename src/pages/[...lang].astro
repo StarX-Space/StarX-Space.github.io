@@ -27,19 +27,16 @@ const page = locales[locale]
 </head>
 <body>
   <Home locale={locale}/>
+  <script>
+    import { mountMotion } from '@/lib/motion'
+
+    const hero = document.querySelector<HTMLElement>('#top')!
+    const button = document.querySelector<HTMLButtonElement>('#animate')!
+    const unmount = mountMotion(hero, button)
+    document.addEventListener('astro:before-swap', unmount, { once: true })
+  </script>
   <script is:inline>
     function initSite() {
-      const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-      const control = document.querySelector('#animate')
-      const hero = document.querySelector('#top')
-      function pause(value) {
-        hero.classList.toggle('paused', value)
-        control.setAttribute('aria-label', value ? control.dataset.resume : control.dataset.pause)
-      }
-      pause(motion.matches)
-      hero.classList.add('ready')
-      control.onclick = () => pause(!hero.classList.contains('paused'))
-      motion.onchange = () => pause(motion.matches)
       document.querySelectorAll('[data-language]').forEach(link => {
         link.onclick = () => {
           const product = document.querySelector('.product article:target')

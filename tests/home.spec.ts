@@ -117,3 +117,86 @@ test.describe("Static navigation", () => {
     await expect(link).toBeInViewport()
   })
 })
+
+test("Desktop scrolling eases into the products and reverses the scene", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page.getByRole("button", { name: "Pause animation" })).toBeVisible()
+  const title = page.locator("h1 span").first()
+  const earth = page.locator(".scene img")
+  const width = () => earth.evaluate(el => el.getBoundingClientRect().width)
+  const originalWidth = await width()
+  await expect(page.locator(".craft")).not.toHaveCSS("transform", "none")
+  const moving = page.waitForFunction(() => scrollY > 0 && scrollY < 195)
+  await page.mouse.wheel(0, 200)
+  await moving
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(200)
+  await expect.poll(width).toBeGreaterThan(originalWidth)
+  await expect.poll(() => title.evaluate(el => Number(getComputedStyle(el).opacity))).toBeLessThan(1)
+
+  const rotation = () => page.locator(".craft").evaluate(el => new DOMMatrix(getComputedStyle(el).transform).b)
+  await page.evaluate(() => window.scrollTo({ top: 560, behavior: "instant" }))
+  const initialRotation = await rotation()
+  await page.evaluate(() => window.scrollTo({ top: 960, behavior: "instant" }))
+  await expect.poll(rotation).not.toBeCloseTo(initialRotation, 2)
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }))
+  await expect(title).toHaveCSS("opacity", "1")
+  await expect.poll(width).toBeCloseTo(originalWidth, 0)
+})
+
+test("Pausing or reducing motion leaves the page readable at every scroll position", async ({ page }) => {
+  await page.goto("/zh/")
+  const pause = page.getByRole("button", { name: "暂停动画" })
+  await pause.click()
+  for (const mode of ["pause", "reduce"]) {
+    if (mode === "reduce") {
+      await page.getByRole("button", { name: "继续动画" }).click()
+      await page.emulateMedia({ reducedMotion: "reduce" })
+    }
+    await expect(page.getByRole("button", { name: "继续动画" })).toBeVisible()
+    await page.mouse.wheel(0, 180)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+    await expect(page.locator("h1 span").first()).toHaveCSS("opacity", "1")
+    await expect(page.locator(".scene")).toHaveCSS("transform", "none")
+    await expect(page.locator(".craft")).toHaveCSS("transform", "none")
+    for (const article of await page.getByRole("article").all()) {
+      await expect(article).toHaveCSS("opacity", "1")
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }))
+  }
+})
+
+test("Products enter in order and direct links stay readable", async ({ page }) => {
+  await page.goto("/")
+  const first = page.locator("#console")
+  const second = page.locator("#mission-api")
+  await page.evaluate(() => document.fonts.ready)
+  await expect(second).not.toHaveCSS("opacity", "1")
+  await second.evaluate(el => window.scrollBy({
+    top: el.getBoundingClientRect().top - innerHeight * 0.9, behavior: "instant",
+  }))
+  await expect(first).toHaveCSS("opacity", "1")
+  await expect.poll(() => second.evaluate(el => Number(getComputedStyle(el).opacity))).toBeLessThan(1)
+  await second.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }))
+  await expect(second).toHaveCSS("opacity", "1")
+  await page.goto("/zh/#core")
+  await expect(page.getByRole("heading", { name: "StarX Core" })).toBeInViewport()
+  await expect(page.locator("#core")).toHaveCSS("opacity", "1")
+})
+
+test.describe("Touch navigation", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } })
+
+  test("A drag scrolls the page before the finger lifts", async ({ page }) => {
+    await page.goto("/")
+    await expect(page.getByRole("button", { name: "Pause animation" })).toBeVisible()
+    const touch = await page.context().newCDPSession(page)
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 195, y: 630 }] })
+    for (const y of [590, 530, 470, 410]) {
+      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 195, y }] })
+    }
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(130)
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  })
+})
